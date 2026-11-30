@@ -314,11 +314,7 @@ export default function SmallSummitRegisterPage() {
 
             <div className="ssp-compact-info-item">
               <span className="ssp-compact-info-label">Registration Fee</span>
-              <strong className="ssp-compact-info-val ssp-compact-fee-val">
-                <del className="ssp-compact-strike">₹15,000</del>
-                <span className="ssp-compact-price-now">₹{capacity.registrationFee}</span>
-                <span className="ssp-compact-only">ONLY</span>
-              </strong>
+              <strong className="ssp-compact-info-val">₹{capacity.registrationFee}</strong>
             </div>
 
             <div className="ssp-compact-divider" aria-hidden="true" />
@@ -413,24 +409,10 @@ export default function SmallSummitRegisterPage() {
               Please provide accurate participant details to register for the Investor Mission 2026 gathering.
             </p>
 
-            {/* Discounted Fee Offer Summary */}
-            <div className="ssp-fee-offer-box" aria-label="Special Registration Offer">
-              <div className="ssp-fee-offer-header">
-                <span className="ssp-fee-offer-badge">SPECIAL DISCOUNT</span>
-                <span className="ssp-fee-offer-savings">Save ₹14,500!</span>
-              </div>
-              <div className="ssp-fee-offer-rows">
-                <div className="ssp-fee-offer-row">
-                  <span className="ssp-fee-offer-label">Original Fee:</span>
-                  <del className="ssp-fee-offer-orig">₹15,000</del>
-                </div>
-                <div className="ssp-fee-offer-row">
-                  <span className="ssp-fee-offer-label">Discounted Registration Fee:</span>
-                  <strong className="ssp-fee-offer-final">
-                    ₹{capacity.registrationFee} <span className="ssp-fee-offer-only">ONLY</span>
-                  </strong>
-                </div>
-              </div>
+            {/* Registration Fee Summary */}
+            <div className="ssp-fee-summary-box">
+              <span className="ssp-fee-summary-label">Registration Fee:</span>
+              <strong className="ssp-fee-summary-amount">₹{capacity.registrationFee}</strong>
             </div>
           </div>
 
