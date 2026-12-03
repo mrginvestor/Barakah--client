@@ -16,7 +16,7 @@
   min-height: 100vh;
   background-color: #F8FAF9;
   color: #0F172A;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.6;
@@ -740,7 +740,7 @@
 
 .im-quote-mark {
   font-size: 54px;
-  font-family: Georgia, serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   color: #80DF35;
   line-height: 1;
   position: absolute;

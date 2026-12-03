@@ -92,6 +92,8 @@ export default function AdminDashboard({ isInvestorMissionAdminOnly = false }) {
 
   // Expectations expansion state for long text toggle
   const [expandedExpectations, setExpandedExpectations] = useState({});
+  const [exportLoading, setExportLoading] = useState(''); // '' | 'filtered' | 'all'
+  const [exportFeedback, setExportFeedback] = useState(null); // { type: 'success' | 'error', message: string }
   const toggleExpectation = (id) => {
     setExpandedExpectations((prev) => ({
       ...prev,
@@ -650,6 +652,80 @@ export default function AdminDashboard({ isInvestorMissionAdminOnly = false }) {
     }
   };
 
+  const isFiltered = activeFilter !== 'ALL' || query.trim() !== '';
+
+  const handleExportRegistrationsCsv = async (mode = 'filtered') => {
+    const useFilters = mode === 'filtered' && isFiltered;
+    setExportLoading(useFilters ? 'filtered' : 'all');
+    setExportFeedback(null);
+
+    try {
+      const params = useFilters
+        ? {
+            ...(activeFilter !== 'ALL' ? { filter: activeFilter } : {}),
+            ...(query.trim() ? { query: query.trim() } : {}),
+          }
+        : {};
+
+      const res = await adminApi
+        .get('/api/admin/investor-mission/registrations/export', {
+          params,
+          responseType: 'blob',
+        })
+        .catch((err) => {
+          if (err.response?.status === 404) {
+            return adminApi.get('/api/admin/dec-summit/registrations/export', {
+              params,
+              responseType: 'blob',
+            });
+          }
+          throw err;
+        });
+
+      const contentType = String(res.headers?.['content-type'] || '').toLowerCase();
+      if (contentType.includes('application/json')) {
+        const text = await res.data.text();
+        const parsed = JSON.parse(text);
+        throw new Error(parsed.message || 'Failed to export CSV.');
+      }
+
+      const filename = `Investor_Mission_2026_Registrants_${new Date().toISOString().slice(0, 10)}.csv`;
+      const csvBlob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(csvBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+
+      setExportFeedback({
+        type: 'success',
+        message: useFilters
+          ? `Exported ${filtered.length} filtered Investor Mission 2026 registration(s) to ${filename}.`
+          : `Exported all ${registrations.length} Investor Mission 2026 registration(s) to ${filename}.`,
+      });
+    } catch (err) {
+      let errMsg = err.message || 'Failed to export Investor Mission 2026 registrations CSV.';
+      if (err.response?.data instanceof Blob) {
+        try {
+          const text = await err.response.data.text();
+          const parsed = JSON.parse(text);
+          if (parsed?.message) errMsg = parsed.message;
+        } catch (_) {}
+      } else if (err.response?.data?.message) {
+        errMsg = err.response.data.message;
+      }
+      setExportFeedback({
+        type: 'error',
+        message: errMsg,
+      });
+    } finally {
+      setExportLoading('');
+    }
+  };
+
   useEffect(() => {
     let scanner = null;
     if (viewMode === 'ATTENDANCE' && scannerActive) {
@@ -985,7 +1061,82 @@ export default function AdminDashboard({ isInvestorMissionAdminOnly = false }) {
 
       {/* Registrations Table & Responsive Cards */}
       <div className="admin-section">
-        <h2>Participant Records</h2>
+        <div className="im-records-header">
+          <div className="im-records-title-group">
+            <h2>Participant Records</h2>
+            {isFiltered && (
+              <span className="im-records-filter-pill">
+                Filtered: {filtered.length} of {registrations.length}
+              </span>
+            )}
+          </div>
+
+          <div className="im-export-actions">
+            {isFiltered ? (
+              <>
+                <button
+                  type="button"
+                  className="im-btn-export-csv"
+                  onClick={() => handleExportRegistrationsCsv('filtered')}
+                  disabled={Boolean(exportLoading)}
+                  title="Export only the registrations matching your current filter and search"
+                >
+                  <Download size={15} />
+                  <span>
+                    {exportLoading === 'filtered'
+                      ? 'Exporting Filtered CSV...'
+                      : `Export Filtered CSV (${filtered.length})`}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="im-btn-export-csv im-btn-export-csv-secondary"
+                  onClick={() => handleExportRegistrationsCsv('all')}
+                  disabled={Boolean(exportLoading)}
+                  title="Export all Investor Mission 2026 registrations regardless of active filters"
+                >
+                  <Download size={15} />
+                  <span>
+                    {exportLoading === 'all'
+                      ? 'Exporting All CSV...'
+                      : `Export All CSV (${registrations.length})`}
+                  </span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="im-btn-export-csv"
+                onClick={() => handleExportRegistrationsCsv('all')}
+                disabled={Boolean(exportLoading)}
+                title="Download all Investor Mission 2026 participant registrations as CSV"
+              >
+                <Download size={15} />
+                <span>{exportLoading ? 'Preparing CSV...' : 'Export CSV'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {exportFeedback && (
+          <div
+            className={`im-export-feedback ${exportFeedback.type === 'error' ? 'is-error' : 'is-success'}`}
+            role={exportFeedback.type === 'error' ? 'alert' : 'status'}
+          >
+            <div className="im-export-feedback-content">
+              {exportFeedback.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
+              <span>{exportFeedback.message}</span>
+            </div>
+            <button
+              type="button"
+              className="im-export-feedback-close"
+              onClick={() => setExportFeedback(null)}
+              aria-label="Dismiss export message"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
 
         {/* Desktop View: Consolidated 8-Column Table (No Horizontal Scroll) */}
         <div className="im-admin-table-wrap">

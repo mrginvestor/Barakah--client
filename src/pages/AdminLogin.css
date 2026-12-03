@@ -22,7 +22,7 @@
   column-gap: 12px;
   align-items: center;
   color: #082b49;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 18px;
   font-weight: 700;
 }
@@ -40,7 +40,7 @@
 
 .admin-login-brand small {
   color: #627986;
-  font-family: Inter, sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -61,7 +61,7 @@
 .admin-login-copy h1 {
   margin: 0;
   color: #082b49;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 42px;
   font-weight: 600;
   line-height: 1;

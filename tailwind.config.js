@@ -26,8 +26,8 @@ export default {
         cream: '#FFFFFF',
       },
       fontFamily: {
-        heading: ['"Cormorant Garamond"', 'serif'],
-        sans: ['Inter', 'sans-serif'],
+        heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
       }
     },
   },
